@@ -1,0 +1,27 @@
+# Lets the person at this machine read Bluetooth remotes, for omarchy-couchd.
+# Must sort before 73-seat-late.rules, which turns the uaccess tag into an ACL.
+#
+# Game controllers need nothing here: systemd's 70-uaccess.rules covers them.
+
+ACTION=="remove", GOTO="omarchy_couch_end"
+
+# The pointer device omarchy-couchd creates. Steam ships the same rule.
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
+
+SUBSYSTEM!="input", GOTO="omarchy_couch_end"
+KERNEL!="event*", GOTO="omarchy_couch_end"
+
+# Remotes have keys, but not the full block that makes udev call something a
+# keyboard. Leaving keyboards out matters: whatever can read one can log it.
+ATTRS{id/bustype}=="0005", ENV{ID_INPUT_KEY}=="1", ENV{ID_INPUT_KEYBOARD}!="1", TAG+="uaccess"
+
+# Some remotes (Fire TV among them) do claim a full keyboard. Allow yours by
+# name, as shown by `omarchy-couchd --list-devices`, and give it the Couch
+# Remote role in the plugin's Bluetooth view:
+# ATTRS{id/bustype}=="0005", ATTRS{name}=="My Remote", TAG+="uaccess"
+
+# A PlayStation pad's touchpad would otherwise be a second mouse, moving the
+# pointer whenever a thumb brushes it. Games read it through the pad, not here.
+ATTRS{id/vendor}=="054c", ATTRS{name}=="*Controller Touchpad", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+
+LABEL="omarchy_couch_end"

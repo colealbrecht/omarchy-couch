@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "calbrecht.couch",
+  "name": "Couch OS",
+  "version": "0.1.0",
+  "author": "calbrecht",
+  "description": "10-foot Couch OS launcher, virtual keyboard, and Bluetooth controller/remote support",
+  "kinds": ["service", "overlay", "bar-widget"],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "overlay": "Overlay.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Couch OS",
+    "description": "Toggle Couch Mode and show connected controllers/remotes",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
