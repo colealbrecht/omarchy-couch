@@ -121,13 +121,16 @@ function normalizeApp(app) {
   return null
 }
 
-// What Omarchy's launcher looks for, in window classes and titles, to focus an
-// app that is already open. It takes a regular expression.
-function windowPattern(name) {
-  // YouTube Music has "YouTube" in its title and its class, so the plain name
-  // would focus it in place of YouTube.
-  if (name === "YouTube") return "(?<!music\\.)YouTube(?! Music)"
-  return name.replace(/[^A-Za-z0-9 ]/g, ".")
+// What Omarchy's launcher looks for, in window classes and titles, to focus a
+// web app that is already open. It takes a regular expression.
+function windowPattern(app) {
+  var literal = function(text) { return text.replace(/[^A-Za-z0-9 ]/g, ".") }
+  // Chromium browsers put the address in the class: chrome-www.netflix.com__browse-Default.
+  // A name alone would also match any tab or terminal with it in the title.
+  var address = /^https?:\/\/([^\/:?#@]+)(\/[^?#]*)?(?:[?#]|$)/i.exec(app.url)
+  if (address) return "[a-z]+-" + literal(address[1]) + "_" + literal(address[2] || "/") + "-"
+  // The class leaves the port out, so it can't tell apart two apps on one host.
+  return literal(app.name)
 }
 
 function normalizeDisplay(display) {

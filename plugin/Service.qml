@@ -370,7 +370,7 @@ Item {
 
   function launchApp(app) {
     if (app.url && CouchModel.validUrl(app.url)) {
-      root.launch(["omarchy-launch-or-focus-webapp", CouchModel.windowPattern(app.name), app.url])
+      root.launch(["omarchy-launch-or-focus-webapp", CouchModel.windowPattern(app), app.url])
     } else if (app.desktopId) {
       root.launchEntry(app.desktopId)
     } else if (CouchModel.validArgv(app.command)) {
