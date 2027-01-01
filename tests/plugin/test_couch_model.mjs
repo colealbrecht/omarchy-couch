@@ -75,6 +75,18 @@ test("normalizeConfig drops unusable apps and devices", () => {
   assert.deepEqual(config.gameWindows, ["^ok$"])
 })
 
+test("windowPattern tells YouTube and YouTube Music apart", () => {
+  // Wrapped as omarchy-launch-or-focus does.
+  const matches = (name, text) => new RegExp("\\b" + M.windowPattern(name) + "\\b", "i").test(text)
+  for (const text of ["YouTube", "Some video - YouTube", "chrome-www.youtube.com__-Default"])
+    assert.equal(matches("YouTube", text), true, text)
+  for (const text of ["YouTube Music", "Song | YouTube Music", "chrome-music.youtube.com__-Default"])
+    assert.equal(matches("YouTube", text), false, text)
+  assert.equal(matches("YouTube Music", "Song | YouTube Music"), true)
+  assert.equal(matches("YouTube Music", "Some video - YouTube"), false)
+  assert.equal(M.windowPattern("A+B (TV)"), "A.B .TV.")
+})
+
 test("monitor names and modes cannot carry Lua", () => {
   for (const bad of ['x"})os.execute("id")--', "a b", "", "DP-1\n"]) {
     assert.equal(M.validOutput(bad), false)
