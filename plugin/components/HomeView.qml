@@ -46,7 +46,7 @@ Item {
   }
 
   function appTile(app) {
-    var glyphs = { YouTube: "󰗃", Netflix: "󰝆", Plex: "󰚺" }
+    var glyphs = { YouTube: "󰗃", "YouTube Music": "󰝚", Netflix: "󰝆", Plex: "󰚺" }
     return { id: "custom:" + app.name, title: app.name, glyph: glyphs[app.name] || (app.url ? "󰖟" : "󰊗"),
       run: function() { root.service.launchApp(app) } }
   }

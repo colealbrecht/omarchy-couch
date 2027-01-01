@@ -75,6 +75,21 @@ test("normalizeConfig drops unusable apps and devices", () => {
   assert.deepEqual(config.gameWindows, ["^ok$"])
 })
 
+test("windowPattern finds a web app's own window and nothing else", () => {
+  // Wrapped as omarchy-launch-or-focus does.
+  const matches = (app, text) => new RegExp("\\b" + M.windowPattern(app) + "\\b", "i").test(text)
+  const [youtube, music, netflix] = M.defaultConfig().apps.streaming
+  const classes = ["chrome-www.youtube.com__-Default", "chrome-music.youtube.com__-Default",
+    "chrome-www.netflix.com__browse-Default"]
+  for (const [index, app] of [youtube, music, netflix].entries()) {
+    assert.deepEqual(classes.map(text => matches(app, text)), classes.map((_, at) => at === index), app.name)
+    assert.equal(matches(app, app.name + " streaming and web"), false)
+  }
+  assert.equal(matches(music, "brave-music.youtube.com__-Profile 1"), true)
+  assert.equal(matches({ name: "X", url: "https://x.tv?a=1" }, "chrome-x.tv__-Default"), true)
+  assert.equal(M.windowPattern({ name: "A+B (TV)", url: "http://tv.local:8096/" }), "A.B .TV.")
+})
+
 test("monitor names and modes cannot carry Lua", () => {
   for (const bad of ['x"})os.execute("id")--', "a b", "", "DP-1\n"]) {
     assert.equal(M.validOutput(bad), false)

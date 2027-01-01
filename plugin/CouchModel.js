@@ -98,6 +98,7 @@ function defaultConfig() {
       games: [],
       streaming: [
         { name: "YouTube", url: "https://www.youtube.com/" },
+        { name: "YouTube Music", url: "https://music.youtube.com/" },
         { name: "Netflix", url: "https://www.netflix.com/browse" },
         { name: "Plex", url: "https://app.plex.tv/desktop" },
         { name: "Jellyfin", url: "" }
@@ -118,6 +119,18 @@ function normalizeApp(app) {
   // Kept, as the Jellyfin placeholder is, but not shown until it is filled in.
   if (app.url === "") return { name: name, url: "" }
   return null
+}
+
+// What Omarchy's launcher looks for, in window classes and titles, to focus a
+// web app that is already open. It takes a regular expression.
+function windowPattern(app) {
+  var literal = function(text) { return text.replace(/[^A-Za-z0-9 ]/g, ".") }
+  // Chromium browsers put the address in the class: chrome-www.netflix.com__browse-Default.
+  // A name alone would also match any tab or terminal with it in the title.
+  var address = /^https?:\/\/([^\/:?#@]+)(\/[^?#]*)?(?:[?#]|$)/i.exec(app.url)
+  if (address) return "[a-z]+-" + literal(address[1]) + "_" + literal(address[2] || "/") + "-"
+  // The class leaves the port out, so it can't tell apart two apps on one host.
+  return literal(app.name)
 }
 
 function normalizeDisplay(display) {
@@ -491,8 +504,8 @@ function parseBluetoothDevices(output) {
 if (typeof module !== "undefined") {
   module.exports = {
     ROLES, sanitizeText, stripMarkup, safeArtUrl, validUrl, validDesktopId, validArgv, validOutput, validMode,
-    validSinkName, defaultConfig, normalizeConfig, parseConfig, togglePinned, isGameWindow, moveFocus, clampFocus,
-    stepChoice, keyboardRows, moveKey, isAscii, parseTextSize, isTextSizeRestorable, parseMonitors, displayChoices,
+    validSinkName, defaultConfig, normalizeConfig, windowPattern, parseConfig, togglePinned, isGameWindow, moveFocus,
+    clampFocus, stepChoice, keyboardRows, moveKey, isAscii, parseTextSize, isTextSizeRestorable, parseMonitors, displayChoices,
     displayProfiles, displayKey, monitorRule, buildSnapshot, applySteps, restoreSteps, snapshotState,
     parseBluetoothDevices
   }

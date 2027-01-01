@@ -370,9 +370,7 @@ Item {
 
   function launchApp(app) {
     if (app.url && CouchModel.validUrl(app.url)) {
-      // The name becomes a regular expression in Omarchy's launcher.
-      var pattern = app.name.replace(/[^A-Za-z0-9 ]/g, ".")
-      root.launch(["omarchy-launch-or-focus-webapp", pattern, app.url])
+      root.launch(["omarchy-launch-or-focus-webapp", CouchModel.windowPattern(app), app.url])
     } else if (app.desktopId) {
       root.launchEntry(app.desktopId)
     } else if (CouchModel.validArgv(app.command)) {
